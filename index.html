@@ -162,6 +162,13 @@ body.owner header h1::after{content:"OWNER";margin-left:10px;font-size:.6rem;pad
 .setuju{display:flex;gap:10px;text-align:left;font-size:.78rem;line-height:1.5}
 .kotak .setuju input{width:22px;height:22px;flex:none}
 #daftar small{white-space:pre-wrap;overflow-wrap:anywhere}
+/* halaman utama yang bergulir, supaya APK tidak me-refresh saat scroll ke atas */
+html,body{height:auto;min-height:100%;overflow:visible}
+body{overflow:visible;min-height:100vh;min-height:100dvh}
+.view{overflow:visible;flex:1 0 auto;touch-action:auto;overscroll-behavior:auto}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg)}
+#dock{position:sticky;bottom:env(safe-area-inset-bottom,0px);z-index:5;background:var(--bg)}
+body.bawah{padding-bottom:0}
 </style>
 </head>
 <body>
@@ -319,17 +326,20 @@ function render() {
     const g = el("div", "grid"); TOOLS.slice(0, 4).forEach(t => g.append(tool(t)));
     $("chat").append(el("div", "orb"), h, g);
   }
-  $("chat").scrollTop = $("chat").scrollHeight;
+  keBawah();
 }
 function tool(t) {
   const b = el("button", "card", t[0]); b.append(el("small", "", t[1]));
   b.onclick = () => { show("chat"); $("q").value = t[2]; $("q").focus(); };
   return b;
 }
+const akar = () => document.scrollingElement;
+const sisaBawah = () => akar().scrollHeight - akar().scrollTop - innerHeight;
+const keBawah = () => window.scrollTo(0, akar().scrollHeight);
 function tampil(box, t) {
-  const log = $("chat"), bawah = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+  const bawah = sisaBawah() < 80;
   box.className = "m"; fill(box, t);
-  if (bawah) log.scrollTop = log.scrollHeight;
+  if (bawah) keBawah();
 }
 let henti = null, disetop = false;
 let username = load("username", ""), sandiOwner = load("owner", "");
@@ -349,7 +359,7 @@ async function send(text) {
   const mine = { role: "user", text: file ? `[${file.name}] ${text}` : text };
   if (file?.url) imgs.set(mine, file.url);
   chat.m.push(mine); render();
-  const w = el("div", "m wait"); w.innerHTML = '<span class="dots" aria-label="Sedang berpikir"><i></i><i></i><i></i></span>'; $("chat").append(w); $("chat").scrollTop = $("chat").scrollHeight;
+  const w = el("div", "m wait"); w.innerHTML = '<span class="dots" aria-label="Sedang berpikir"><i></i><i></i><i></i></span>'; $("chat").append(w); keBawah();
   let answer;
   const pesan = chat.m.slice(-9).map(m => ({ role: m.role, text: m.text }));
   if (edit) pesan.at(-1).text += '\nBalas HANYA JSON untuk mengedit foto ini: {"brightness":1,"contrast":1,"saturate":1,"grayscale":0,"sepia":0,"rotate":0}';
@@ -551,8 +561,8 @@ if (sandiOwner) {
   if (load("bukaPanel", false)) { put("bukaPanel", false); show("own"); }
   panelOwner(sandiOwner).catch(x => $("warn").textContent = "Gagal memuat data: " + x.message + ". Pastikan kode Worker sudah versi terbaru.");
 }
-$("chat").onscroll = () => { const c = $("chat"); $("down").classList.toggle("ada", c.scrollHeight - c.scrollTop - c.clientHeight > 200); };
-$("down").onclick = () => $("chat").scrollTo({ top: $("chat").scrollHeight, behavior: "smooth" });
+window.addEventListener("scroll", () => $("down").classList.toggle("ada", $("chat").classList.contains("on") && sisaBawah() > 200), { passive: true });
+$("down").onclick = () => window.scrollTo({ top: akar().scrollHeight, behavior: "smooth" });
 if ("serviceWorker" in navigator && location.hostname.endsWith("github.io")) navigator.serviceWorker.register("sw.js").catch(() => {});
 cloud("GET").then(d => {
   const punya = new Set(chats.map(c => c.id || c.t));
