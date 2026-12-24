@@ -151,13 +151,31 @@ h2,#chat>h2{font-weight:700;letter-spacing:-.03em;font-size:1.65rem;line-height:
 .utama{background:var(--g);color:#15110a;text-align:center}
 .kotak .orb{margin:0 auto;flex:none}
 .kotak small{color:var(--mut)}
+[hidden]{display:none!important}
+#info{margin:0 16px;padding:10px 14px;border-radius:14px;border:1px solid var(--gold);color:var(--gold);font-size:.8rem}
+.angka{font-size:1.8rem;font-weight:800}
+#daftar .row{margin-bottom:8px}
+#fConf label{display:flex;flex-direction:column;gap:6px;font-weight:400;text-align:left}
+#fConf label:first-of-type{flex-direction:row;align-items:center}
+#fConf label:first-of-type input{width:20px}
+body.owner header h1::after{content:"OWNER";margin-left:10px;font-size:.6rem;padding:4px 9px;border-radius:99px;background:var(--g);color:#15110a;vertical-align:middle}
+.setuju{display:flex;gap:10px;text-align:left;font-size:.78rem;line-height:1.5}
+.kotak .setuju input{width:22px;height:22px;flex:none}
+#daftar small{white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 <div id="splash" aria-hidden="true"><div class="orb"></div><b>DANY AI</b><span></span></div>
 <header><button id="burger" aria-label="Menu">☰</button><h1>DANY AI</h1><div><button class="pill" id="talk">Ngobrol</button> <button class="pill" id="new">+ Baru</button></div></header>
+<div id="info" hidden></div>
 <main class="view on" id="chat" aria-live="polite"></main>
 <section class="view" id="hist"><h2>Riwayat</h2><small id="sync" style="color:var(--mut)">Menghubungkan...</small><input class="card" id="find" placeholder="Cari percakapan..."><div id="list"></div></section>
+<section class="view" id="own"><h2>Panel Owner</h2><small id="warn" style="color:var(--gold)"></small>
+<div class="grid"><div class="card">Pengguna<small class="angka" id="sUser">0</small></div><div class="card">Pesan hari ini<small class="angka" id="sPesan">0</small></div></div>
+<form class="card kotak" id="fConf">Kendali aplikasi<label><input type="checkbox" id="cAktif"> AI aktif untuk pengguna</label><label>Batas pesan per hari<input class="card" type="number" id="cBatas" min="1" max="500"></label><input class="card" id="cInfo" maxlength="200" placeholder="Pengumuman untuk semua pengguna"><button class="card utama">Simpan</button><small id="cStatus"></small></form>
+<input class="card" id="cari" placeholder="Cari username..."><div id="daftar"></div>
+<form class="card kotak" id="fGanti">Ganti akun owner<input class="card" id="gUser" placeholder="Username baru" autocapitalize="none" required><input class="card" id="gPass" placeholder="Kata sandi baru, minimal 12 huruf" minlength="12" autocapitalize="none" required><button class="card utama">Buat isi owner.json</button><textarea id="hasil" rows="4" readonly hidden></textarea></form>
+</section>
 <section class="view" id="set"><h2>Pengaturan</h2>
 <div class="card">Ukuran huruf<div class="seg" id="size"><button data-s="13">Kecil</button><button data-s="15">Sedang</button><button data-s="17">Besar</button></div></div>
 <button class="card sw" id="tema"><span>Mode terang<small>Tampilan cerah untuk siang hari</small></span><i></i></button>
@@ -166,8 +184,6 @@ h2,#chat>h2{font-weight:700;letter-spacing:-.03em;font-size:1.65rem;line-height:
 <div class="card">Username<small id="akun"></small></div>
 <button class="card" id="ownerBtn">Login owner<small id="ownerInfo">Khusus pemilik aplikasi</small></button>
 <form class="card kotak" id="fOwner" hidden><input class="card" id="oUser" placeholder="Username owner" autocapitalize="none" required><input class="card" type="password" id="sandi" placeholder="Kata sandi owner" required><button class="card utama">Masuk sebagai owner</button></form>
-<div class="card" id="daftar" hidden></div>
-<form class="card kotak" id="fGanti" hidden>Ganti akun owner<input class="card" id="gUser" placeholder="Username baru" autocapitalize="none" required><input class="card" id="gPass" placeholder="Kata sandi baru, minimal 12 huruf" minlength="12" autocapitalize="none" required><button class="card utama">Buat isi owner.json</button><textarea id="hasil" rows="4" readonly hidden></textarea></form>
 <div class="lab">DATA CHAT</div>
 <button class="card" id="import">Impor chat<small id="impState">Pulihkan dari file cadangan</small></button>
 <button class="card" id="export">Ekspor chat<small>Simpan semua riwayat sebagai cadangan</small></button>
@@ -182,14 +198,14 @@ h2,#chat>h2{font-weight:700;letter-spacing:-.03em;font-size:1.65rem;line-height:
 <a class="card" href="https://portofolioo-sage-two.vercel.app/" target="_blank" rel="noopener">Portofolio Pribadi<small>Kenali saya dan proyek saya</small></a>
 <a class="card" href="https://danysz-hdphoto.vercel.app/" target="_blank" rel="noopener">HD-in Photo - Video<small>Jernihkan foto dan video</small></a>
 <a class="card" href="https://danydl.vercel.app" target="_blank" rel="noopener">DANYDL<small>Downloader buatan saya</small></a>
-<small style="color:var(--mut)">Riwayat disimpan di perangkat ini dan di server pemilik aplikasi. Jangan masukkan data pribadi.</small></section>
+<small style="color:var(--mut)">Riwayat disimpan di perangkat ini dan di server. Owner aplikasi dapat membacanya. Jangan masukkan data pribadi.</small></section>
 <div id="call" hidden><div class="orb"></div><h2 id="callText">Siap mendengar</h2><button class="pill" id="end">Akhiri obrolan</button></div>
-<div id="masuk" hidden><form id="fMasuk" class="kotak"><div class="orb"></div><h2>Selamat datang di DANY AI</h2><input class="card" id="nama" placeholder="Masukkan username" maxlength="20" minlength="3" required autocomplete="off"><button class="card utama">Masuk</button><small>Username tidak bisa diganti dan dapat dilihat oleh pemilik aplikasi.</small></form></div>
+<div id="masuk" hidden><form id="fMasuk" class="kotak"><div class="orb"></div><h2>Selamat datang di DANY AI</h2><input class="card" id="nama" placeholder="Masukkan username" maxlength="20" minlength="3" required autocomplete="off"><button class="card utama">Masuk</button><label class="setuju"><input type="checkbox" required> Saya setuju username dan riwayat chat saya disimpan di server, dan dapat dibaca oleh owner aplikasi.</label><small>Jangan tulis kata sandi atau data pribadi di chat. Username tidak bisa diganti.</small></form></div>
 <div id="dock"><button id="down" aria-label="Ke bawah">↓</button><button id="chip" hidden></button><input type="file" id="cam" hidden accept="image/*" capture="environment"><input type="file" id="gal" hidden accept="image/*"><input type="file" id="pick" hidden accept="application/pdf,text/plain"><input type="file" id="imp" hidden accept=".json,application/json"><form id="f"><button type="button" class="rb" id="mic" aria-label="Bicara"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><button type="button" class="rb" id="clip" aria-label="Lampirkan">＋</button><textarea id="q" rows="1" maxlength="1500" placeholder="Tulis pesan..."></textarea><button class="rb" id="send" aria-label="Kirim">↑</button></form></div>
 <div id="menu" hidden><div class="sheet"><button class="card" data-i="cam">Kamera</button><button class="card" data-i="gal">Galeri</button><button class="card" data-i="pick">File</button></div></div>
 <nav><b class="merek">DANY AI<small>Asisten pintar buatan Danysz</small></b>
 <button id="nBaru">＋ Chat baru</button><button id="nBicara">Ngobrol</button>
-<button data-v="chat" class="on">Chat</button><button data-v="hist">Riwayat</button><button data-v="set">Pengaturan</button>
+<button data-v="chat" class="on">Chat</button><button data-v="hist">Riwayat</button><button data-v="set">Pengaturan</button><button data-v="own" id="nOwner" hidden>Panel Owner</button>
 <button id="nTentang">Tentang AI</button>
 <div class="lab">CHAT TERBARU</div><div id="baru"></div>
 <div class="lab">KARYA SAYA</div>
@@ -221,7 +237,7 @@ let uid = load("uid", "");
 if (!uid) { uid = crypto.randomUUID(); put("uid", uid); }
 const cloud = (method, body) => fetch(WORKER + "/riwayat", { method, body, headers: { "X-Id": uid } }).then(r => r.ok ? r.json() : Promise.reject());
 const sync = ok => { const s = document.getElementById("sync"); if (s) s.textContent = ok ? "Tersimpan di cloud" : "Tersimpan di perangkat ini saja"; };
-const save = (k, v) => { put(k, v); if (k === "chats") cloud("PUT", JSON.stringify(v)).then(() => sync(true), () => sync(false)); };
+const save = (k, v) => { put(k, v); if (k === "chats" && load("setuju", false)) cloud("PUT", JSON.stringify(v)).then(() => sync(true), () => sync(false)); };
 let chats = load("chats", []), now = null, busy = false, auto = load("auto", false), fs = load("fs", 14);
 function el(tag, cls, text) { const e = document.createElement(tag); e.className = cls || ""; if (text) e.textContent = text; return e; }
 function show(v) {
@@ -340,7 +356,7 @@ async function send(text) {
   try {
     const tunda = new AbortController(); henti = tunda; if (disetop) tunda.abort();
     let timer = setTimeout(() => tunda.abort(), 45000);
-    const res = await fetch(WORKER, { method: "POST", signal: tunda.signal, headers: { "Content-Type": "application/json", ...(sandiOwner && { "X-Owner": sandiOwner }) }, body: JSON.stringify({ pesan, file: file && { mime: file.mime, data: file.data }, stream: !edit }) });
+    const res = await fetch(WORKER, { method: "POST", signal: tunda.signal, headers: { "Content-Type": "application/json", "X-Id": uid, ...(sandiOwner && { "X-Owner": sandiOwner }) }, body: JSON.stringify({ pesan, file: file && { mime: file.mime, data: file.data }, stream: !edit }) });
     if (res.ok && res.headers.get("Content-Type")?.includes("event-stream")) {
       const baca = res.body.pipeThrough(new TextDecoderStream()).getReader();
       let sisa = ""; answer = "";
@@ -470,30 +486,71 @@ let terang = load("terang", false);
 const tema = () => { document.body.classList.toggle("terang", terang); $("tema").classList.toggle("on", terang); };
 $("tema").onclick = () => { terang = !terang; save("terang", terang); tema(); };
 tema(); prefs(); render();
-const daftar = () => fetch(WORKER + "/daftar", { method: "POST", headers: { "Content-Type": "application/json", "X-Id": uid }, body: JSON.stringify({ nama: username }) }).catch(() => {});
-function akun() { $("masuk").hidden = !!username; $("akun").textContent = username; }
-$("fMasuk").onsubmit = e => { e.preventDefault(); const n = $("nama").value.trim(); if (n.length < 3) return; username = n; save("username", n); akun(); daftar(); };
-akun(); if (username) daftar();
+const daftar = () => fetch(WORKER + "/daftar", { method: "POST", headers: { "Content-Type": "application/json", "X-Id": uid }, body: JSON.stringify({ nama: username, setuju }) }).catch(() => {});
+let setuju = load("setuju", false);
+function akun() { $("masuk").hidden = !!username && setuju; $("akun").textContent = username; if (username) { $("nama").value = username; $("nama").readOnly = true; } }
+$("fMasuk").onsubmit = e => { e.preventDefault(); const n = $("nama").value.trim(); if (n.length < 3) return; username = n; setuju = true; save("username", n); save("setuju", true); akun(); daftar(); save("chats", chats); };
+akun(); if (username && setuju) daftar();
 async function panelOwner(sandi) {
-  const res = await fetch(WORKER + "/owner", { headers: { "X-Owner": sandi } }), j = await res.json();
+  const contoh = !location.hostname.endsWith("github.io");
+  const res = contoh ? { ok: true } : await fetch(WORKER + "/owner", { headers: { "X-Owner": sandi } });
+  const j = contoh ? { pesanHari: 12, conf: { aktif: true, batas: 40, pengumuman: "" }, pengguna: [{ id: "1", nama: "contoh_budi", tanggal: "2026-12-24" }, { id: "2", nama: "contoh_siti", tanggal: "2026-12-24" }] } : await res.json();
   if (!res.ok) throw new Error(j.error);
   sandiOwner = sandi; save("owner", sandi);
-  $("fOwner").hidden = true; $("ownerInfo").textContent = "Mode owner aktif, tanpa batas pesan. Ketuk untuk keluar.";
-  $("daftar").hidden = $("fGanti").hidden = false; $("daftar").replaceChildren("Pengguna terdaftar: " + j.pengguna.length);
-  j.pengguna.forEach(p => $("daftar").append(el("small", "", `${p.nama} (${p.tanggal})`)));
+  $("fOwner").hidden = true; $("nOwner").hidden = false; $("ownerInfo").textContent = "Mode owner aktif. Ketuk untuk keluar.";
+  $("sUser").textContent = j.pengguna.length; $("sPesan").textContent = j.pesanHari;
+  $("cAktif").checked = j.conf.aktif; $("cBatas").value = j.conf.batas; $("cInfo").value = j.conf.pengumuman;
+  orang = j.pengguna; tulisOrang();
+  $("warn").textContent = j.peringatan || "";
 }
+let orang = [];
+const kirimOwner = async d => { const r = await fetch(WORKER + "/owner", { method: "POST", headers: { "Content-Type": "application/json", "X-Owner": sandiOwner }, body: JSON.stringify(d) }); if (!r.ok) throw new Error(); };
+function tulisOrang() {
+  const k = $("cari").value.toLowerCase(); $("daftar").replaceChildren();
+  orang.filter(p => (p.nama || "").toLowerCase().includes(k)).forEach(p => {
+    const baris = el("div", "row"), info = el("div", "card", p.nama); info.append(el("small", "", "Daftar " + p.tanggal));
+    const t = el("button", "pill", p.blokir ? "Buka blokir" : "Blokir");
+    t.onclick = () => kirimOwner({ aksi: "blokir", id: p.id, blokir: !p.blokir }).then(() => { p.blokir = !p.blokir; tulisOrang(); }, () => t.textContent = "Gagal");
+    const r = el("button", "pill", "Riwayat"); r.onclick = () => lihat(p, r);
+    baris.append(info, r, t); $("daftar").append(baris);
+  });
+}
+async function lihat(p, tombol) {
+  try {
+    const res = await fetch(WORKER + "/owner?lihat=" + encodeURIComponent(p.id), { headers: { "X-Owner": sandiOwner } }), j = await res.json();
+    if (!res.ok) throw new Error(j.error);
+    const kembali = el("button", "pill", "Kembali"); kembali.onclick = tulisOrang;
+    $("daftar").replaceChildren(kembali, el("h2", "", p.nama));
+    j.chats.forEach(c => {
+      const kartu = el("div", "card", c.t);
+      c.m.forEach(m => kartu.append(el("small", "", (m.role === "user" ? p.nama : "AI") + ": " + m.text)));
+      kartu.style.marginBottom = "8px"; $("daftar").append(kartu);
+    });
+    if (!j.chats.length) $("daftar").append(el("p", "card", "Belum ada riwayat."));
+  } catch (e) { $("warn").textContent = "Gagal membuka riwayat: " + e.message; }
+}
+$("cari").oninput = tulisOrang;
+$("fConf").onsubmit = e => { e.preventDefault(); kirimOwner({ aksi: "conf", aktif: $("cAktif").checked, batas: $("cBatas").value, pengumuman: $("cInfo").value }).then(() => $("cStatus").textContent = "Tersimpan", () => $("cStatus").textContent = "Gagal menyimpan"); };
+fetch(WORKER + "/info").then(r => r.json()).then(j => { if (j.pengumuman) { $("info").textContent = j.pengumuman; $("info").hidden = false; } }).catch(() => {});
 $("ownerBtn").onclick = () => {
   if (!sandiOwner) return void ($("fOwner").hidden = !$("fOwner").hidden);
-  sandiOwner = ""; save("owner", ""); $("daftar").hidden = $("fGanti").hidden = true; $("ownerInfo").textContent = "Khusus pemilik aplikasi";
+  sandiOwner = ""; save("owner", ""); modeOwner(false); $("ownerInfo").textContent = "Khusus pemilik aplikasi";
 };
-$("fOwner").onsubmit = e => { e.preventDefault(); const s = encodeURIComponent($("oUser").value.trim()) + ":" + encodeURIComponent($("sandi").value); $("sandi").value = ""; panelOwner(s).catch(x => $("ownerInfo").textContent = x.message === "Failed to fetch" ? "Server tidak bisa dihubungi" : x.message); };
+$("fOwner").onsubmit = e => { e.preventDefault(); const s = encodeURIComponent($("oUser").value.trim()) + ":" + encodeURIComponent($("sandi").value); $("sandi").value = ""; $("ownerInfo").textContent = "Memeriksa...";
+  panelOwner(s).then(() => { put("bukaPanel", true); $("splash").style.animation = "none"; location.reload(); },
+    x => $("ownerInfo").textContent = "Gagal: " + (x.message === "Failed to fetch" ? "server tidak bisa dihubungi" : x.message)); };
 $("fGanti").onsubmit = async e => {
   e.preventDefault(); const u = $("gUser").value.trim();
   const hasil = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(u + ":" + $("gPass").value));
   const kode = [...new Uint8Array(hasil)].map(b => b.toString(16).padStart(2, "0")).join("");
   $("gPass").value = ""; $("hasil").hidden = false; $("hasil").value = JSON.stringify({ username: u, kode }, null, 2); $("hasil").select();
 };
-if (sandiOwner) panelOwner(sandiOwner).catch(() => {});
+function modeOwner(aktif) { document.body.classList.toggle("owner", aktif); $("nOwner").hidden = !aktif; }
+if (sandiOwner) {
+  modeOwner(true); $("ownerInfo").textContent = "Mode owner aktif. Ketuk untuk keluar.";
+  if (load("bukaPanel", false)) { put("bukaPanel", false); show("own"); }
+  panelOwner(sandiOwner).catch(x => $("warn").textContent = "Gagal memuat data: " + x.message + ". Pastikan kode Worker sudah versi terbaru.");
+}
 $("chat").onscroll = () => { const c = $("chat"); $("down").classList.toggle("ada", c.scrollHeight - c.scrollTop - c.clientHeight > 200); };
 $("down").onclick = () => $("chat").scrollTo({ top: $("chat").scrollHeight, behavior: "smooth" });
 if ("serviceWorker" in navigator && location.hostname.endsWith("github.io")) navigator.serviceWorker.register("sw.js").catch(() => {});
